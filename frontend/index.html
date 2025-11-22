@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Studio</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+<body class="bg-black text-white">
+
+<div class="p-10 max-w-3xl mx-auto">
+
+    <h1 class="text-4xl font-bold text-yellow-400 mb-6">
+        Content Studio — AI Content Writer
+    </h1>
+
+    <div class="space-y-4 bg-gray-900 p-6 rounded">
+
+        <input id="topic" placeholder="Topic"
+               class="w-full p-2 rounded bg-gray-800 border border-gray-700">
+
+        <select id="tone" class="w-full p-2 rounded bg-gray-800 border border-gray-700">
+            <option>informative</option>
+            <option>creative</option>
+            <option>fun</option>
+            <option>professional</option>
+        </select>
+
+        <select id="length" class="w-full p-2 rounded bg-gray-800 border border-gray-700">
+            <option>short</option>
+            <option>medium</option>
+            <option selected>long</option>
+        </select>
+
+        <input id="audience" placeholder="Target Audience"
+               class="w-full p-2 rounded bg-gray-800 border border-gray-700">
+
+        <input id="keywords" placeholder="Keywords (comma separated)"
+               class="w-full p-2 rounded bg-gray-800 border border-gray-700">
+
+        <div class="flex gap-4 mt-2">
+            <label><input type="radio" name="variant" value="A" checked> A</label>
+            <label><input type="radio" name="variant" value="B"> B</label>
+            <label><input type="radio" name="variant" value="C"> C</label>
+        </div>
+
+        <button onclick="generate()"
+                class="bg-yellow-500 text-black font-bold px-4 py-2 rounded mt-4">
+            Generate Content
+        </button>
+    </div>
+
+    <div id="result" class="mt-10 whitespace-pre-line"></div>
+
+</div>
+
+<script>
+async function generate() {
+    const topic = document.getElementById("topic").value;
+    const tone = document.getElementById("tone").value;
+    const length = document.getElementById("length").value;
+    const audience = document.getElementById("audience").value;
+    const keywords = document.getElementById("keywords").value;
+    const variant = document.querySelector('input[name="variant"]:checked').value;
+
+    document.getElementById("result").textContent = "Generating...";
+
+    const res = await fetch("http://127.0.0.1:8000/generate", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({topic, tone, length, audience, keywords, variant})
+    });
+
+    const data = await res.json();
+
+    if (!data.data) {
+        document.getElementById("result").textContent = "Error!";
+        return;
+    }
+
+    const d = data.data;
+
+    document.getElementById("result").innerHTML = `
+        <h2 class="text-2xl font-bold text-yellow-400 mb-4">Generated Content</h2>
+
+        <p class="mb-6">${d.raw_text}</p>
+
+        <h3 class="text-xl font-bold text-yellow-400 mt-10">Readability</h3>
+        <p class="text-gray-300">Flesch Reading Ease: ${d.readability.flesch_reading_ease}</p>
+        <p class="text-gray-300">Grade Level: ${d.readability.flesch_kincaid_grade}</p>
+        <p class="text-gray-300">Word Count: ${d.readability.word_count}</p>
+    `;
+}
+</script>
+</body>
+</html>
